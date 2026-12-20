@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order online</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08323d">
+<style>
+:root{
+  --g1:#08323d;--g2:#0f5c5f;--g3:#1f7d78;--ac:#f7b32b;--acx:#10303a;
+  --panel:#f6fbfa;--field:#fff;--ink:#0d2b31;--mu:#4a666b;--line:#d5e6e3;--soft:#e6f3f0;
+  --key:var(--g1);--keyx:#fff;
+}
+@media (prefers-color-scheme:dark){:root{
+  --g1:#041a20;--g2:#0a3b40;--g3:#115650;
+  --panel:#10282d;--field:#0b1f23;--ink:#e8f5f2;--mu:#9fbcb9;--line:#254249;--soft:#173a40;
+  --key:var(--ac);--keyx:var(--acx);
+}}
+*{box-sizing:border-box}
+html{background:var(--g1);-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:560px;padding:8px 14px 120px;color:#fff;
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+/* smooth background: fixed layer so it never jumps while scrolling on phones */
+body::before{content:"";position:fixed;inset:0;z-index:-1;
+  background:
+    radial-gradient(75% 45% at 100% 0%,rgba(130,225,200,.20),transparent 70%),
+    linear-gradient(160deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 100%)}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+.g :focus-visible{outline-color:#fff}
+
+/* header */
+.hero{padding:26px 2px 16px}
+.hero h1{font-size:clamp(28px,8vw,36px);line-height:1.08;font-weight:760;letter-spacing:-.02em;margin-bottom:6px}
+.hero .tagline{font-size:16px;color:#e3f4ef;margin-bottom:14px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;font-size:14px;font-weight:600;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);color:#fff}
+.dot{width:9px;height:9px;border-radius:50%;background:#ffb7a5}
+.dot.ok{background:#7ee2a8}
+.greet{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px;font-size:15px}
+.greet span{min-width:0;overflow-wrap:anywhere}
+
+/* panels */
+.panel{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;
+  box-shadow:0 12px 32px rgba(3,24,30,.28)}
+.panel h2{font-size:19px;font-weight:720;letter-spacing:-.01em;margin-bottom:4px}
+.panel h3{font-size:15px;font-weight:700;color:var(--mu);margin:18px 0 2px}
+.panel h3:first-of-type{margin-top:10px}
+.mu{color:var(--mu);font-size:14px}
+.nw{white-space:nowrap}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hide{display:none}
+
+/* forms and buttons */
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 5px}
+input{width:100%;font:inherit;color:var(--ink);background:var(--field);padding:12px 14px;border:1.5px solid var(--line);border-radius:12px}
+.btn{display:block;width:100%;background:var(--ac);color:var(--acx);font-weight:700;border-radius:14px;padding:12px 18px;margin-top:18px}
+.ghost{border:1.5px solid var(--line);border-radius:12px;padding:4px 14px;font-weight:600}
+.g .ghost{border-color:rgba(255,255,255,.6);color:#fff}
+.linkbtn{text-decoration:underline;text-underline-offset:3px;padding:0 6px}
+
+/* menu */
+.item{display:flex;align-items:center;gap:12px;padding:12px 0}
+.item+.item{border-top:1px solid var(--line)}
+.item .grow{flex:1;min-width:0}
+.nm{font-weight:650}
+.ds{color:var(--mu);font-size:14px}
+.pr{font-variant-numeric:tabular-nums;font-weight:600}
+.item .pr{margin-top:2px}
+.step{display:flex;align-items:center;gap:2px;background:var(--soft);border-radius:99px;padding:2px;flex:none}
+.step button{width:44px;height:44px;border-radius:50%;font-size:22px;line-height:1;display:grid;place-items:center}
+.step .add{background:var(--ac);color:var(--acx);font-weight:700}
+.step .sub[aria-disabled="true"]{opacity:.35}
+.step .n{min-width:26px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* your order */
+.sum{list-style:none;margin:10px 0 4px;padding:0}
+.sl{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+.sl.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-weight:700}
+.nets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.chip{background:var(--soft);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:600;text-align:center}
+.chip[aria-pressed="true"]{background:var(--key);color:var(--keyx);border-color:var(--key)}
+.note{font-size:14px;color:var(--mu);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:12px}
+
+/* orders (customer and reception) */
+.ord.inner{padding:12px 0}
+.ord.inner+.ord.inner{border-top:1px solid var(--line)}
+.ord.panel{padding:14px 16px}
+.ord.new{box-shadow:inset 5px 0 0 var(--ac),0 12px 32px rgba(3,24,30,.28)}
+.ord .lines{margin:6px 0 4px}
+.tag{font-size:13px;font-weight:650;padding:3px 11px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.trk{display:flex;gap:4px;margin-top:8px}
+.seg{flex:1;height:6px;border-radius:99px;background:var(--line)}
+.seg.on{background:var(--key)}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts .go{flex:1;background:var(--ac);color:var(--acx);font-weight:700;border-radius:12px}
+.acts .no{border:1.5px solid var(--line);border-radius:12px;padding:0 16px;font-weight:600}
+summary{padding:10px 0;cursor:pointer;font-weight:650;min-height:44px}
+.sw{display:flex;align-items:center;gap:12px;font-weight:600;margin:8px 0 2px}
+.knob{width:48px;height:28px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.knob::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .15s}
+.sw[aria-checked="true"] .knob{background:#1d8a5f}
+.sw[aria-checked="true"] .knob::after{transform:translateX(20px)}
+
+/* bottom bar, toast, footer */
+.bar{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;z-index:5;
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:var(--panel);
+  border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(3,24,30,.35)}
+.bar .btn{margin:0}
+#msg{position:fixed;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:532px;margin:0 auto;z-index:9;
+  padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--panel);font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#msg:empty{opacity:0;pointer-events:none}
+footer{text-align:center;padding:16px 0 4px;font-size:14px;color:#fff}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero g">
+    <h1 id="brand">Restaurant</h1>
+    <p class="tagline" id="tagline"></p>
+    <div class="pill" id="status" role="status"></div>
+  </header>
+
+  <section id="cust" aria-label="Order food">
+    <div id="closed" class="panel hide"></div>
+
+    <form id="reg" class="panel" novalidate>
+      <h2>Your details</h2>
+      <p class="mu">The restaurant uses these to contact you about your order.</p>
+      <label for="nm">Name</label>
+      <input id="nm" autocomplete="name" autocapitalize="words" required>
+      <label for="ph">Phone number</label>
+      <input id="ph" type="tel" inputmode="tel" placeholder="0712 345 678" autocomplete="tel" required>
+      <button class="btn" type="submit">Continue to menu</button>
+    </form>
+
+    <div id="shop" class="hide">
+      <div class="greet g"><span id="hi"></span><button type="button" id="out" class="ghost">Log out</button></div>
+
+      <section class="panel" aria-label="Menu">
+        <h2>Menu</h2>
+        <div id="menu">Loading menu…</div>
+      </section>
+
+      <section id="pay" class="panel hide" aria-label="Your order">
+        <h2>Your order</h2>
+        <ul class="sum" id="sum"></ul>
+        <h3>How will you pay?</h3>
+        <div class="nets" id="nets" role="group" aria-label="Mobile money network"></div>
+        <p class="note">Online payment is not connected yet. Pay the cashier or the rider.</p>
+      </section>
+
+      <section class="panel" aria-label="My orders">
+        <h2>My orders</h2>
+        <div id="mine"><p class="mu">No orders yet.</p></div>
+      </section>
+    </div>
+    <div class="bar hide" id="cbar"><button type="button" class="btn" id="go"></button></div>
+  </section>
+
+  <section id="recp" class="hide" aria-label="Reception">
+    <form id="slogin" class="panel">
+      <h2>Staff login</h2>
+      <label for="em">Email</label>
+      <input id="em" type="email" autocomplete="username" required>
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit">Log in</button>
+    </form>
+    <div id="sview" class="hide">
+      <div class="panel">
+        <div class="row"><h2>Orders</h2><button type="button" id="sout" class="ghost">Log out</button></div>
+        <button type="button" id="open" class="sw" role="switch" aria-checked="true">
+          <span class="knob" aria-hidden="true"></span><span id="openlbl">Taking orders</span>
+        </button>
+        <p class="mu">Keep this page open. Tap the screen once after opening so the beep can play.</p>
+      </div>
+      <div id="orders"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="g">
+  <button type="button" class="linkbtn" id="staffLink">Staff</button>
+  <button type="button" class="linkbtn hide" id="toCust">Back to menu</button>
+</footer>
+
+<div id="msg" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
+<script>
+/* =====================================================================
+   EDIT THIS BLOCK FOR EACH RESTAURANT. Nothing else needs to change.
+   ===================================================================== */
+var BRAND = {
+  name: "My Restaurant",
+  tagline: "Order from your phone. We bring it to you.",
+  currency: "TSh",
+  networks: ["M-Pesa", "Tigo Pesa", "Airtel Money", "HaloPesa"],
+  /* from, mid and to are the background gradient (top to bottom). Keep them dark
+     enough for white text. accent is the button colour; a light or bright colour works best. */
+  colors: {from: "#08323d", mid: "#0f5c5f", to: "#1f7d78", accent: "#f7b32b"}
+};
+
+/* Supabase dashboard > Project Settings > API.
+   The publishable key is meant to be public. It is only safe because
+   schema.sql turns Row Level Security on for every table. */
+var CFG = {
+  url: "https://YOUR-PROJECT.supabase.co",
+  key: "YOUR-PUBLISHABLE-KEY"
+};
+/* ===================================================================== */
+
+var ST = ["new", "preparing", "ready", "delivered"];
+var LBL = {"new": "New", "preparing": "Preparing", "ready": "Ready", "delivered": "Delivered", "cancelled": "Cancelled"};
+var MAXQ = 20;
+
+/* ---------- helpers ---------- */
+function $(id) { return document.getElementById(id); }
+function mk(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function btn(text, cls) { var b = mk("button", cls, text); b.type = "button"; return b; }
+function tsh(n) { return BRAND.currency + " " + Number(n).toLocaleString("en-US"); }
+function fatal(msg) {
+  var m = document.querySelector("main");
+  m.textContent = "";
+  var p = mk("div", "panel");
+  p.append(mk("h2", "", "Setup needed"), mk("p", "", msg));
+  m.appendChild(p);
+  throw new Error(msg);
+}
+
+/* ---------- brand colours (also builds the darker night-mode gradient) ---------- */
+function rgb(h) { h = h.replace("#", ""); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+function hex(a) { return "#" + a.map(function (v) { return ("0" + Math.round(v).toString(16)).slice(-2); }).join(""); }
+function darken(h, k) { return hex(rgb(h).map(function (v) { return v * (1 - k); })); }
+function lum(h) {
+  var c = rgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function applyBrand() {
+  var c = BRAND.colors, ok = /^#[0-9a-f]{6}$/i;
+  if (![c.from, c.mid, c.to, c.accent].every(function (x) { return ok.test(x); })) return;
+  var ink = lum(c.accent) > 0.3 ? "#10303a" : "#ffffff";
+  var s = document.createElement("style");
+  s.textContent =
+    ":root{--g1:" + c.from + ";--g2:" + c.mid + ";--g3:" + c.to + ";--ac:" + c.accent + ";--acx:" + ink + "}" +
+    "@media (prefers-color-scheme:dark){:root{--g1:" + darken(c.from, .45) + ";--g2:" + darken(c.mid, .45) +
+    ";--g3:" + darken(c.to, .4) + "}}";
+  document.head.appendChild(s);
+  document.querySelector('meta[name="theme-color"]').content = c.from;
+}
+applyBrand();
+document.title = BRAND.name + " · Order online";
+$("brand").textContent = BRAND.name;
+$("tagline").textContent = BRAND.tagline;
+
+if (CFG.url.indexOf("YOUR-PROJECT") > -1 || CFG.key.indexOf("YOUR-") === 0) {
+  fatal("Open index.html and paste your Supabase project URL and publishable key into the CFG block at the top of the script.");
+}
+if (!window.supabase) {
+  fatal("Could not load the app. Check your internet and refresh the page.");
+}
+
+var sb = supabase.createClient(CFG.url, CFG.key);
+var UKEY = "ordering-user:" + CFG.url;       /* per project, so two sites on one domain don't clash */
+var menu = [], menuKey = null, cart = {}, cnt = {}, subs = {};
+var net = "", accepting = true, notice = "", isStaff = false, rows = [], busy = false;
+var memUser = null, seen = {}, primed = false, seq = 0, doneOpen = false;
+var AC = null, lock = null, poll = null, tm = null;
+
+function say(text) {
+  var m = $("msg");
+  m.textContent = text;
+  clearTimeout(tm);
+  tm = setTimeout(function () { m.textContent = ""; }, 6000);
+}
+function usr() {
+  try {
+    var v = JSON.parse(localStorage.getItem(UKEY));
+    if (v && /^\+255[67]\d{8}$/.test(v.phone)) return v;
+  } catch (e) {}
+  return memUser;
+}
+function normPhone(raw) {
+  var p = raw.replace(/[\s\-()]/g, "");
+  if (/^0[67]\d{8}$/.test(p)) return "+255" + p.slice(1);
+  if (/^255[67]\d{8}$/.test(p)) return "+" + p;
+  if (/^\+255[67]\d{8}$/.test(p)) return p;
+  return null;
+}
+function showPhone(p) { return p.replace(/^(\+255)(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3 $4"); }
+function ago(iso) {
+  var m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return m + " min ago";
+  return Math.floor(m / 60) + " h ago";
+}
+
+/* ---------- views: customer or reception (reception lives at #staff) ---------- */
+function applyView() {
+  var staff = location.hash === "#staff";
+  $("cust").className = staff ? "hide" : "";
+  $("recp").className = staff ? "" : "hide";
+  $("staffLink").className = staff ? "linkbtn hide" : "linkbtn";
+  $("toCust").className = staff ? "linkbtn" : "linkbtn hide";
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", applyView);
+$("staffLink").onclick = function () { location.hash = "#staff"; };
+$("toCust").onclick = function () { location.hash = "#menu"; };
+
+/* ---------- sound, wake lock, polling ---------- */
+function unlockAudio() {
+  try {
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    var s = AC.createBufferSource();
+    s.buffer = AC.createBuffer(1, 1, 22050);
+    s.connect(AC.destination);
+    s.start(0);
+  } catch (e) {}
+}
+document.addEventListener("click", unlockAudio);
+
+function beep() {
+  if (!AC) return;
+  try {
+    if (AC.state === "suspended") AC.resume();
+    [0, 0.4].forEach(function (d) {
+      var o = AC.createOscillator();
+      o.frequency.value = 880;
+      o.connect(AC.destination);
+      o.start(AC.currentTime + d);
+      o.stop(AC.currentTime + d + 0.25);
+    });
+  } catch (e) {}
+}
+
+async function keepAwake() {
+  try {
+    if (isStaff && "wakeLock" in navigator && !lock) {
+      lock = await navigator.wakeLock.request("screen");
+      lock.addEventListener("release", function () { lock = null; });
+    }
+  } catch (e) {}
+}
+
+/* Live connections die when a phone sleeps or the network drops, so also check every 20 s. */
+function startPoll() {
+  if (poll) return;
+  poll = setInterval(function () { if (!document.hidden) { refresh(); loadSettings(); } }, 20000);
+}
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden) { loadMenu(); loadSettings(); refresh(); keepAwake(); }
+});
+
+/* ---------- restaurant open / paused ---------- */
+async function loadSettings() {
+  var r = await sb.from("settings").select("accepting_orders,notice").eq("id", 1).maybeSingle();
+  if (r.error || !r.data) return;
+  accepting = r.data.accepting_orders;
+  notice = r.data.notice || "";
+  drawStatus();
+}
+function drawStatus() {
+  var p = $("status");
+  p.textContent = "";
+  var dot = mk("span", "dot" + (accepting ? " ok" : ""));
+  dot.setAttribute("aria-hidden", "true");
+  p.append(dot, document.createTextNode(accepting ? "Taking orders" : "Not taking orders"));
+  var c = $("closed");
+  c.className = accepting ? "panel hide" : "panel";
+  c.textContent = notice || "We are not taking orders right now. Please check back soon.";
+  $("open").setAttribute("aria-checked", accepting ? "true" : "false");
+  $("openlbl").textContent = accepting ? "Taking orders" : "Orders paused";
+  syncGo();
+}
+$("open").onclick = async function () {
+  var next = !accepting;
+  var r = await sb.from("settings").update({accepting_orders: next}).eq("id", 1).select();
+  if (r.error || !r.data || !r.data.length) { say("Could not change this. Check your internet and try again."); return; }
+  accepting = next;
+  drawStatus();
+  say(next ? "Now taking orders." : "Orders are paused.");
+};
+
+/* ---------- customer ---------- */
+function login() {
+  var u = usr();
+  $("reg").className = "panel hide";
+  $("shop").className = "";
+  $("hi").textContent = "Hi " + u.name + " · " + showPhone(u.phone);
+  drawMenu(); bar(); refresh(); startPoll();
+}
+
+$("reg").onsubmit = async function (ev) {
+  ev.preventDefault();
+  var n = $("nm").value.trim(), p = normPhone($("ph").value);
+  if (n.length < 2) { say("Enter your name."); return; }
+  if (!p) { say("Enter a Tanzanian mobile number, like 0712 345 678."); return; }
+  var s = (await sb.auth.getSession()).data.session;
+  if (!s) {
+    var r = await sb.auth.signInAnonymously();
+    if (r.error) { say("Could not start. Check your internet and try again."); return; }
+  }
+  try { localStorage.setItem(UKEY, JSON.stringify({name: n, phone: p})); }
+  catch (e) { memUser = {name: n, phone: p}; }
+  login();
+};
+
+$("out").onclick = async function () {
+  try { localStorage.removeItem(UKEY); } catch (e) {}
+  memUser = null; cart = {};
+  await sb.auth.signOut();
+  location.reload();
+};
+
+async function loadMenu() {
+  var r = await sb.from("menu").select("*").eq("available", true).order("sort").order("id");
+  if (r.error) {
+    if (menuKey === null) $("menu").textContent = "Could not load the menu. Refresh the page.";
+    return;
+  }
+  var key = JSON.stringify(r.data);
+  if (key === menuKey) return;
+  menuKey = key;
+  menu = r.data;
+  Object.keys(cart).forEach(function (k) {          /* drop dishes that are no longer offered */
+    if (!menu.some(function (i) { return String(i.id) === k; })) delete cart[k];
+  });
+  drawMenu(); bar();
+}
+
+function paint(id) {
+  var v = cart[id] || 0;
+  if (cnt[id]) cnt[id].textContent = String(v);
+  if (subs[id]) subs[id].setAttribute("aria-disabled", v ? "false" : "true");
+}
+
+function itemRow(i) {
+  var row = mk("div", "item"), info = mk("div", "grow"), st = mk("div", "step");
+  info.append(mk("div", "nm", i.name));
+  if (i.description) info.append(mk("div", "ds", i.description));
+  info.append(mk("div", "pr", tsh(i.price)));
+  var sub = btn("−", "sub"), add = btn("+", "add"), n = mk("span", "n", "0");
+  sub.setAttribute("aria-label", "Remove one " + i.name);
+  add.setAttribute("aria-label", "Add one " + i.name);
+  n.setAttribute("aria-live", "polite");
+  n.setAttribute("aria-atomic", "true");
+  sub.onclick = function () { chg(i.id, -1); };
+  add.onclick = function () { chg(i.id, 1); };
+  cnt[i.id] = n; subs[i.id] = sub;
+  st.append(sub, n, add);
+  row.append(info, st);
+  paint(i.id);
+  return row;
+}
+
+function drawMenu() {
+  if (menuKey === null) return;
+  var m = $("menu");
+  m.textContent = "";
+  cnt = {}; subs = {};
+  if (!menu.length) { m.textContent = "No dishes are available right now."; return; }
+  var cat = null, grp = null;
+  menu.forEach(function (i) {
+    if (i.category !== cat) {
+      cat = i.category;
+      m.appendChild(mk("h3", "", cat));
+      grp = mk("div");
+      m.appendChild(grp);
+    }
+    grp.appendChild(itemRow(i));
+  });
+}
+
+/* Update the count in place. Redrawing the whole menu here would throw away keyboard focus on every tap. */
+function chg(id, d) {
+  var cur = cart[id] || 0, v = Math.min(MAXQ, Math.max(0, cur + d));
+  if (d > 0 && cur >= MAXQ) say("You can order up to " + MAXQ + " of one dish.");
+  if (v) cart[id] = v; else delete cart[id];
+  paint(id); bar();
+}
+
+function total() {
+  return menu.reduce(function (s, i) { return s + (cart[i.id] || 0) * i.price; }, 0);
+}
+
+function drawSum() {
+  var s = $("sum");
+  s.textContent = "";
+  menu.forEach(function (i) {
+    var q = cart[i.id];
+    if (!q) return;
+    var li = mk("li", "sl");
+    li.append(mk("span", "", q + "× " + i.name), mk("span", "pr", tsh(q * i.price)));
+    s.appendChild(li);
+  });
+  var t = mk("li", "sl tot");
+  t.append(mk("span", "", "Total"), mk("span", "pr", tsh(total())));
+  s.appendChild(t);
+}
+
+function syncGo() {
+  $("go").textContent = busy ? "Sending…" : accepting ? "Place order · " + tsh(total()) : "Not taking orders right now";
+  $("go").disabled = busy || !accepting;
+}
+
+function bar() {
+  var t = total(), b = $("cbar");
+  if (!usr() || !t) { b.className = "bar hide"; $("pay").className = "panel hide"; return; }
+  b.className = "bar";
+  $("pay").className = "panel";
+  drawSum(); syncGo();
+}
+
+BRAND.networks.forEach(function (n) {
+  var b = btn(n, "chip");
+  b.setAttribute("aria-pressed", "false");
+  b.onclick = function () {
+    net = n;
+    [].forEach.call($("nets").children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+  };
+  $("nets").appendChild(b);
+});
+
+function orderError(e) {
+  var m = (e && e.message) || "";
+  if (m.indexOf("closed") > -1) { loadSettings(); return "The restaurant is not taking orders right now."; }
+  if (m.indexOf("item_unavailable") > -1) { loadMenu(); return "A dish on your order just sold out. Check your order and try again."; }
+  if (m.indexOf("too_many_orders") > -1) return "You have ordered several times recently. Wait a few minutes and try again.";
+  if (m.indexOf("bad_phone") > -1) return "Check your phone number and log in again.";
+  return "Could not send the order. Check your internet and try again.";
+}
+
+$("go").onclick = async function () {
+  if (busy) return;
+  if (!net) {
+    say("Choose how you will pay first.");
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+    $("pay").scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "center"});
+    return;
+  }
+  var u = usr();
+  if (!u) return;
+  var items = Object.keys(cart).map(function (k) { return {id: +k, q: cart[k]}; });
+  if (!items.length) return;
+  busy = true; syncGo();
+  var r;
+  try { r = await sb.rpc("place_order", {p_name: u.name, p_phone: u.phone, p_items: items, p_network: net}); }
+  catch (e) { r = {error: e}; }
+  busy = false; syncGo();
+  if (r.error) { say(orderError(r.error)); return; }
+  cart = {}; drawMenu(); bar(); refresh();
+  say("Order sent. The restaurant has received it.");
+};
+
+/* ---------- reception ---------- */
+$("slogin").onsubmit = async function (ev) {
+  ev.preventDefault();
+  var r = await sb.auth.signInWithPassword({email: $("em").value.trim(), password: $("pw").value});
+  if (r.error) { say("Wrong email or password."); return; }
+  await checkStaff();
+  if (!isStaff) { say("This account is not reception staff."); await sb.auth.signOut(); }
+};
+
+$("sout").onclick = async function () { await sb.auth.signOut(); location.hash = "#menu"; location.reload(); };
+
+async function checkStaff() {
+  var s = (await sb.auth.getSession()).data.session;
+  if (!s || s.user.is_anonymous) { isStaff = false; return; }
+  var r = await sb.rpc("is_staff");
+  isStaff = r.data === true;
+  if (isStaff) {
+    $("slogin").className = "panel hide";
+    $("sview").className = "";
+    refresh(); keepAwake(); startPoll();
+  }
+}
+
+function isActive(o) { return ST.indexOf(o.status) >= 0 && o.status !== "delivered"; }
+
+async function setStatus(o, st, b) {
+  b.disabled = true;
+  var e = (await sb.from("orders").update({status: st}).eq("id", o.id)).error;
+  if (e) say("Update failed. Check your internet and try again.");
+  refresh();
+}
+
+function tracker(status) {
+  var k = ST.indexOf(status), w = mk("div", "trk");
+  w.setAttribute("aria-hidden", "true");
+  ST.forEach(function (s, i) { w.appendChild(mk("span", "seg" + (i <= k ? " on" : ""))); });
+  return w;
+}
+
+function orderCard(o, inner) {
+  var c = mk("div", "ord " + (inner ? "inner" : "panel") + (o.status === "new" ? " new" : "")), h = mk("div", "row");
+  var who = mk("div");
+  who.append(mk("b", "", o.customer_name), mk("div", "mu nw", showPhone(o.customer_phone)));
+  h.append(who, mk("span", "tag", LBL[o.status] || o.status));
+  c.append(h);
+  var lines = mk("div", "lines");
+  o.items.forEach(function (i) { lines.appendChild(mk("div", "", i.q + "× " + i.n)); });
+  c.append(lines);
+  c.appendChild(mk("div", "mu",
+    tsh(o.total) + " · " + (o.pay_network || "") + " · " +
+    new Date(o.created_at).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}) + " · " + ago(o.created_at)));
+  var k = ST.indexOf(o.status);
+  if (k >= 0 && k < ST.length - 1) {
+    var acts = mk("div", "acts");
+    var next = btn("Mark " + LBL[ST[k + 1]].toLowerCase(), "go");
+    next.onclick = function () { setStatus(o, ST[k + 1], next); };
+    var cancel = btn("Cancel", "no");
+    cancel.onclick = function () {
+      if (confirm("Cancel the order for " + o.customer_name + "?")) setStatus(o, "cancelled", cancel);
+    };
+    acts.append(next, cancel);
+    c.appendChild(acts);
+  }
+  return c;
+}
+
+function renderRecp() {
+  var el = $("orders");
+  el.textContent = "";
+  if (!rows.length) { el.appendChild(mk("p", "g", "Waiting for orders…")); return; }
+  var act = rows.filter(isActive), done = rows.filter(function (o) { return !isActive(o); });
+  if (!act.length) el.appendChild(mk("p", "g", "No active orders."));
+  act.forEach(function (o) { el.appendChild(orderCard(o, false)); });
+  if (done.length) {
+    var d = document.createElement("details");
+    d.className = "panel";
+    d.open = doneOpen;
+    d.ontoggle = function () { doneOpen = d.open; };
+    d.appendChild(mk("summary", "", "Completed and cancelled (" + done.length + ")"));
+    done.forEach(function (o) { d.appendChild(orderCard(o, true)); });
+    el.appendChild(d);
+  }
+}
+
+/* ---------- shared ---------- */
+function renderMine() {
+  var u = usr(), m = $("mine");
+  if (!u) return;
+  /* Row Level Security is what protects other people's orders; this filter is a second layer. */
+  var l = rows.filter(function (o) { return o.customer_phone === u.phone; });
+  m.textContent = "";
+  if (!l.length) { m.appendChild(mk("p", "mu", "No orders yet.")); return; }
+  l.forEach(function (o) {
+    var c = mk("div", "ord inner"), r = mk("div", "row");
+    r.append(mk("b", "", tsh(o.total)), mk("span", "tag", LBL[o.status] || o.status));
+    c.append(r,
+      mk("div", "mu", o.items.map(function (i) { return i.q + "× " + i.n; }).join(", ")),
+      mk("div", "mu", new Date(o.created_at).toLocaleString([], {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})),
+      tracker(o.status));
+    m.appendChild(c);
+  });
+}
+
+async function refresh() {
+  var s = (await sb.auth.getSession()).data.session;
+  if (!s) return;
+  var mine = ++seq;
+  var r = await sb.from("orders").select("*").order("created_at", {ascending: false}).limit(100);
+  if (r.error || mine !== seq) return;          /* ignore errors and out-of-date replies */
+  rows = r.data;
+  if (isStaff) {
+    var fresh = 0;
+    rows.forEach(function (o) {
+      if (!seen[o.id]) { seen[o.id] = 1; if (o.status === "new") fresh++; }
+    });
+    if (primed && fresh) { beep(); say(fresh > 1 ? fresh + " new orders" : "New order received"); }
+    primed = true;
+  }
+  renderMine();
+  if (isStaff) renderRecp();
+}
+
+sb.channel("restaurant-live")
+  .on("postgres_changes", {event: "*", schema: "public", table: "orders"}, function () { refresh(); })
+  .on("postgres_changes", {event: "*", schema: "public", table: "settings"}, function () { loadSettings(); })
+  .subscribe();
+
+applyView();
+loadSettings();
+loadMenu();
+(async function () {
+  var s = (await sb.auth.getSession()).data.session;
+  if (s && usr() && s.user.is_anonymous) login();
+  await checkStaff();
+  if (isStaff && location.hash !== "#staff") location.hash = "#staff";
+})();
+</script>
+</body>
+</html>
